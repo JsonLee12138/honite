@@ -1,5 +1,5 @@
 import type { ViteDevServer } from 'vite'
-import { read } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 export interface SsrHandlerOptions {
@@ -14,7 +14,7 @@ export function createSsrHandler(options: SsrHandlerOptions) {
   return async (c: any) => {
     const url = c.req.url
 
-    let templateRaw = await read(resolve(process.cwd(), template), 'utf-8')
+    let templateRaw = await readFile(resolve(process.cwd(), template), 'utf-8')
 
     let render: (url: string) => Promise<ReadableStream>
 

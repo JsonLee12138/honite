@@ -4,7 +4,7 @@
     "target": "es2023",
     "lib": ["ES2023", "DOM"],
     "module": "esnext",
-    "types": ["node"],
+    "types": ["node", "vite/client"],
     "skipLibCheck": true,
 
     /* Bundler mode */
@@ -21,5 +21,5 @@
     "noFallthroughCasesInSwitch": true,
     "strict": true
   },
-  "include": ["server.ts", "src/api/*.ts", "src/middlewares/*.ts"]
+  "include": ["server.ts", "src/api/*.ts", "src/middlewares/*.ts", "core/**/*.ts"]
 }

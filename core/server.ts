@@ -6,7 +6,6 @@ import { viteMiddleware } from './vite/middleware'
 import { createSsrHandler } from './ssr'
 import type { ViteDevServer } from 'vite'
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
 
 export interface ServerOptions {
   apiDir: string

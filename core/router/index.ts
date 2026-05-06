@@ -3,7 +3,7 @@ import { Hono } from 'hono'
 import { scanApiFiles } from './scan'
 import { toRoutePattern } from './path'
 import { collectCascade } from './middleware'
-import type { RouteModule, HandlerChain, HTTP_METHODS } from './types'
+import type { RouteModule, Handler, Middleware, HTTP_METHODS } from './types'
 
 const METHODS: HTTP_METHODS[] = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS', 'HEAD']
 
@@ -50,8 +50,11 @@ export async function createFsRouter(options: FsRouterOptions): Promise<Hono> {
       const exp = mod[method]
       if (!exp) continue
 
-      const handlers: HandlerChain[] = Array.isArray(exp) ? exp : [exp]
-      app[method.toLowerCase()](pattern, ...cascade, ...handlers)
+      const handlers: (Handler | Middleware)[] = Array.isArray(exp) ? exp : [exp]
+      const routeFn = (app as any)[method.toLowerCase()]
+      if (typeof routeFn === 'function') {
+        routeFn.call(app, pattern, ...cascade, ...handlers)
+      }
     }
   }
 
