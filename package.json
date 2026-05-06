@@ -14,12 +14,17 @@
     "@copilotkit/react-core": "^1.56.2",
     "@copilotkit/runtime": "^1.56.2",
     "@hono/node-server": "^2.0.0",
+    "@tanstack/react-devtools": "^0.10.2",
+    "@tanstack/react-router": "^1.169.2",
+    "@tanstack/react-router-devtools": "^1.166.13",
     "hono": "^4.12.14",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@tanstack/devtools-vite": "^0.6.0",
+    "@tanstack/router-plugin": "^1.167.34",
     "@types/node": "^25.5.2",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
