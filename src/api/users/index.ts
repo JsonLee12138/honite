@@ -1,17 +1,9 @@
-import type { Context } from 'hono'
+import { users } from './_store'
 
-const users = [
-  { id: 1, name: 'Alice' },
-  { id: 2, name: 'Bob' },
-]
-
-export function GET(c: Context) {
-  return c.json(users)
-}
-
-export async function POST(c: Context) {
+export const GET = (c: any) => c.json(users)
+export const POST = async (c: any) => {
   const body = await c.req.json()
-  const newUser = { id: users.length + 1, ...body }
-  users.push(newUser)
-  return c.json(newUser, 201)
+  const user = { id: String(users.length + 1), ...body }
+  users.push(user)
+  return c.json(user, 201)
 }

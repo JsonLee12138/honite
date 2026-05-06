@@ -1,13 +1,14 @@
-import type { Context } from 'hono'
+import { users } from './_store'
 
-const users = [
-  { id: 1, name: 'Alice' },
-  { id: 2, name: 'Bob' },
-]
-
-export function GET(c: Context) {
-  const id = Number(c.req.param('id'))
-  const user = users.find(u => u.id === id)
-  if (!user) return c.json({ error: 'User not found' }, 404)
+export const GET = (c: any) => {
+  const user = users.find(u => u.id === c.req.param('id'))
+  if (!user) return c.json({ error: 'Not found' }, 404)
   return c.json(user)
+}
+
+export const DELETE = (c: any) => {
+  const idx = users.findIndex(u => u.id === c.req.param('id'))
+  if (idx === -1) return c.json({ error: 'Not found' }, 404)
+  users.splice(idx, 1)
+  return c.json({ ok: true })
 }
