@@ -1,1 +1,3 @@
-export const GET = (c: any) => c.json({ message: 'Hello from Hono fs router!' })
+export function GET(c: any) {
+  return c.json({ message: 'Hello from Hono fs router!' });
+}

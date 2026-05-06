@@ -1,65 +1,65 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { scanApiFiles } from '../../../core/router/scan'
-import { globModules } from '../../../core/router/glob'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { toRoutePattern } from '../../../core/router/path';
+import { scanApiFiles } from '../../../core/router/scan';
 
-vi.mock('../../../core/router/glob', () => ({
-  globModules: vi.fn(),
-}))
+let apiDir: string;
 
-const mockedGlob = vi.mocked(globModules)
+beforeAll(async () => {
+  apiDir = await mkdtemp(join(tmpdir(), 'fs-router-scan-'));
+
+  // Create a representative fixture tree
+  await writeFile(join(apiDir, 'hello.ts'), '');
+  await writeFile(join(apiDir, 'middleware.ts'), '');
+
+  await mkdir(join(apiDir, 'users'));
+  await writeFile(join(apiDir, 'users/index.ts'), '');
+  await writeFile(join(apiDir, 'users/[id].ts'), '');
+  await writeFile(join(apiDir, 'users/me.ts'), '');
+  await writeFile(join(apiDir, 'users/middleware.ts'), '');
+  await writeFile(join(apiDir, 'users/_store.ts'), '');
+
+  await mkdir(join(apiDir, '_internal'));
+  await writeFile(join(apiDir, '_internal/secret.ts'), '');
+});
+
+afterAll(async () => {
+  await rm(apiDir, { recursive: true, force: true });
+});
 
 describe('scanApiFiles', () => {
-  const apiDir = '/project/src/api'
+  it('returns absolute paths for route files only', async () => {
+    const files = await scanApiFiles(apiDir);
+    const rels = files.map(f => f.replace(`${apiDir}/`, ''));
 
-  beforeEach(() => {
-    mockedGlob.mockReset()
-  })
-
-  it('scans ts/tsx files from api directory', async () => {
-    mockedGlob.mockReturnValue({
-      '/src/api/hello.ts': {},
-      '/src/api/users/index.ts': {},
-      '/src/api/users/[id].ts': {},
-    })
-
-    const files = await scanApiFiles(apiDir, '/src/api')
-    expect(files).toHaveLength(3)
-  })
+    expect(rels).toContain('hello.ts');
+    expect(rels).toContain('users/index.ts');
+    expect(rels).toContain('users/[id].ts');
+    expect(rels).toContain('users/me.ts');
+  });
 
   it('excludes middleware.ts files', async () => {
-    mockedGlob.mockReturnValue({
-      '/src/api/hello.ts': {},
-      '/src/api/middleware.ts': {},
-      '/src/api/users/middleware.ts': {},
-    })
+    const files = await scanApiFiles(apiDir);
+    expect(files.every(f => !f.endsWith('middleware.ts'))).toBe(true);
+  });
 
-    const files = await scanApiFiles(apiDir, '/src/api')
-    expect(files).toHaveLength(1)
-    expect(files[0]).toContain('hello.ts')
-  })
-
-  it('excludes underscore-prefixed files', async () => {
-    mockedGlob.mockReturnValue({
-      '/src/api/hello.ts': {},
-      '/src/api/users/_store.ts': {},
-    })
-
-    const files = await scanApiFiles(apiDir, '/src/api')
-    expect(files).toHaveLength(1)
-  })
+  it('excludes underscore-prefixed files and directories', async () => {
+    const files = await scanApiFiles(apiDir);
+    expect(files.every(f => !f.includes('/_'))).toBe(true);
+  });
 
   it('sorts static routes before dynamic', async () => {
-    mockedGlob.mockReturnValue({
-      '/src/api/users/[id].ts': {},
-      '/src/api/users/me.ts': {},
-      '/src/api/users/index.ts': {},
-    })
+    const files = await scanApiFiles(apiDir);
+    const usersRoutes = files
+      .map(f => toRoutePattern(f, apiDir)!)
+      .filter(p => p.startsWith('/users'));
+    expect(usersRoutes).toEqual(['/users', '/users/me', '/users/:id']);
+  });
 
-    const files = await scanApiFiles(apiDir, '/src/api')
-    const { toRoutePattern } = await import('../../../core/router/path')
-    const patterns = files.map(f => {
-      return toRoutePattern(f.replace('/src/', '/project/src/'), apiDir)
-    })
-    expect(patterns).toEqual(['/users', '/users/me', '/users/:id'])
-  })
-})
+  it('returns [] when apiDir does not exist', async () => {
+    const files = await scanApiFiles(join(apiDir, '__missing__'));
+    expect(files).toEqual([]);
+  });
+});

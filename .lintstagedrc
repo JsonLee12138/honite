@@ -1,0 +1,4 @@
+{
+  "*.ts?(x)": ["eslint --fix"],
+  "*.{ts?(x),cjs,json,md}": ["prettier --write"]
+}

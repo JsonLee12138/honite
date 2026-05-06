@@ -1,44 +1,45 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { createModuleLoader } from '../../../core/router/loader'
-import { globModules } from '../../../core/router/glob'
-
-vi.mock('../../../core/router/glob', () => ({
-  globModules: vi.fn(),
-}))
-
-const mockedGlob = vi.mocked(globModules)
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { createModuleLoader } from '../../../core/router/loader';
 
 describe('createModuleLoader', () => {
-  beforeEach(() => {
-    mockedGlob.mockReset()
-  })
+  describe('dev (vite)', () => {
+    it('delegates to vite.ssrLoadModule', async () => {
+      const ssrLoadModule = vi.fn().mockResolvedValue({ GET: 'handler' });
+      const loader = createModuleLoader({ ssrLoadModule });
 
-  it('returns vite loader when vite server provided', async () => {
-    const mockVite = {
-      ssrLoadModule: vi.fn().mockResolvedValue({ GET: vi.fn() })
-    } as any
+      const mod = await loader('/project/src/api/hello.ts');
 
-    const loader = createModuleLoader(mockVite)
-    const mod = await loader('/project/src/api/hello.ts')
+      expect(ssrLoadModule).toHaveBeenCalledWith('/project/src/api/hello.ts');
+      expect(mod.GET).toBe('handler');
+    });
+  });
 
-    expect(mockVite.ssrLoadModule).toHaveBeenCalledWith('/project/src/api/hello.ts')
-    expect(mod.GET).toBeDefined()
-  })
+  describe('prod (native dynamic import)', () => {
+    let dir: string;
+    let helloPath: string;
 
-  it('returns glob loader when no vite server', async () => {
-    mockedGlob.mockReturnValue({
-      '/src/api/hello.ts': { GET: 'hello-handler' }
-    })
+    beforeAll(async () => {
+      dir = await mkdtemp(join(tmpdir(), 'fs-router-loader-'));
+      helloPath = join(dir, 'hello.mjs');
+      await writeFile(helloPath, 'export const GET = \'hello-handler\'\n');
+    });
 
-    const loader = createModuleLoader(undefined)
-    const mod = await loader('/project/src/api/hello.ts')
-    expect(mod.GET).toBe('hello-handler')
-  })
+    afterAll(async () => {
+      await rm(dir, { recursive: true, force: true });
+    });
 
-  it('throws when glob key not found in prod', async () => {
-    mockedGlob.mockReturnValue({})
+    it('imports module by absolute path', async () => {
+      const loader = createModuleLoader();
+      const mod = await loader(helloPath);
+      expect(mod.GET).toBe('hello-handler');
+    });
 
-    const loader = createModuleLoader(undefined)
-    await expect(loader('/project/src/api/missing.ts')).rejects.toThrow('missing')
-  })
-})
+    it('throws on missing file', async () => {
+      const loader = createModuleLoader();
+      await expect(loader(join(dir, '__missing__.mjs'))).rejects.toThrow();
+    });
+  });
+});

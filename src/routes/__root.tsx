@@ -1,4 +1,4 @@
-import { createRootRoute, Outlet, Link } from '@tanstack/react-router'
+import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
 
 export const Route = createRootRoute({
   component: () => (
@@ -7,8 +7,10 @@ export const Route = createRootRoute({
         <Link to="/">Home</Link>
         {' | '}
         <Link to="/about">About</Link>
+        {' | '}
+        <Link to="/chat">Chat</Link>
       </nav>
       <Outlet />
     </div>
   ),
-})
+});

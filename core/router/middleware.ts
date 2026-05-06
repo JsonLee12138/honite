@@ -1,5 +1,5 @@
-import { dirname, join } from 'node:path'
-import type { Middleware } from './types'
+import type { Middleware } from './types';
+import { dirname, join } from 'node:path';
 
 /**
  * Collect middleware files that cascade from the route's directory
@@ -13,30 +13,30 @@ export async function collectCascade(
   routeFile: string,
   apiDir: string,
   loader: (path: string) => Promise<any>,
-  exists: (path: string) => Promise<boolean>
+  exists: (path: string) => Promise<boolean>,
 ): Promise<Middleware[]> {
-  const middlewares: Middleware[] = []
-  let dir = dirname(routeFile)
+  const middlewares: Middleware[] = [];
+  let dir = dirname(routeFile);
 
   // Walk up from route's directory to apiDir, collecting candidates
-  const candidates: string[] = []
+  const candidates: string[] = [];
   while (dir.startsWith(apiDir) && dir !== apiDir) {
-    candidates.push(join(dir, 'middleware.ts'))
-    dir = dirname(dir)
+    candidates.push(join(dir, 'middleware.ts'));
+    dir = dirname(dir);
   }
-  candidates.push(join(apiDir, 'middleware.ts'))
+  candidates.push(join(apiDir, 'middleware.ts'));
 
   // Reverse so root middleware is first (shallowest directory first)
-  candidates.reverse()
+  candidates.reverse();
 
   for (const mwPath of candidates) {
     if (await exists(mwPath)) {
-      const mod = await loader(mwPath)
+      const mod = await loader(mwPath);
       if (mod.default) {
-        middlewares.push(mod.default)
+        middlewares.push(mod.default);
       }
     }
   }
 
-  return middlewares
+  return middlewares;
 }

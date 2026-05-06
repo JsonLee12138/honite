@@ -1,6 +1,6 @@
-import { CopilotRuntime } from '@copilotkit/runtime'
-import { createCopilotHonoHandler } from '@copilotkit/runtime/v2/hono'
-import { buildCopilotAgents } from './agent'
+import { CopilotRuntime } from '@copilotkit/runtime';
+import { createCopilotHonoHandler } from '@copilotkit/runtime/v2/hono';
+import { buildCopilotAgents } from './agent';
 
 // CopilotKit runtime (AG-UI protocol)
 const copilotRuntime = new CopilotRuntime({
@@ -15,9 +15,9 @@ const copilotRuntime = new CopilotRuntime({
       },
     ],
   },
-})
+});
 
 export default createCopilotHonoHandler({
   runtime: copilotRuntime.instance,
-  basePath: '/api/copilotkit',
-})
+  basePath: '',
+});

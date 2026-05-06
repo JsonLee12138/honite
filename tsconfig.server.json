@@ -3,23 +3,28 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.server.tsbuildinfo",
     "target": "es2023",
     "lib": ["ES2023", "DOM"],
+    "moduleDetection": "force",
     "module": "esnext",
-    "types": ["node", "vite/client"],
-    "skipLibCheck": true,
 
     /* Bundler mode */
     "moduleResolution": "bundler",
+    "types": ["node", "vite/client"],
     "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
-    "moduleDetection": "force",
-    "noEmit": true,
 
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true,
-    "strict": true
+    "skipLibCheck": true
   },
-  "include": ["server.ts", "src/api/*.ts", "src/middlewares/*.ts", "core/**/*.ts"]
+  "include": [
+    "server.ts",
+    "src/api/*.ts",
+    "src/middlewares/*.ts",
+    "core/**/*.ts"
+  ]
 }

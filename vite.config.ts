@@ -1,10 +1,10 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import { tanstackRouter } from '@tanstack/router-plugin/vite'
-import { devtools } from '@tanstack/devtools-vite'
-import { resolve, join } from 'node:path'
+import { join, resolve } from 'node:path';
+import { devtools } from '@tanstack/devtools-vite';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
-const srcDir = resolve(__dirname, './src')
+const srcDir = resolve(__dirname, './src');
 
 export default defineConfig({
   plugins: [
@@ -19,4 +19,4 @@ export default defineConfig({
     react(),
   ],
   ssr: { noExternal: [/@copilotkit\/.*/] },
-})
+});

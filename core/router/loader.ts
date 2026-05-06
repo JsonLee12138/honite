@@ -1,19 +1,24 @@
-import type { RouteModule } from './types'
-import { globModules } from './glob'
+import type { RouteModule } from './types';
+import { pathToFileURL } from 'node:url';
 
-export function createModuleLoader(vite?: any) {
+/**
+ * Module loader for fs router.
+ *
+ * - dev: delegate to Vite's ssrLoadModule for HMR + on-demand transform.
+ * - prod (Bun runs TS directly): native dynamic import with file:// URL,
+ *   so absolute POSIX paths work cross-platform without ESM resolver quirks.
+ */
+export function createModuleLoader(vite?: {
+  ssrLoadModule: (p: string) => Promise<unknown>;
+}) {
   if (vite) {
     return async (absPath: string): Promise<RouteModule> => {
-      return vite.ssrLoadModule(absPath)
-    }
+      return (await vite.ssrLoadModule(absPath)) as RouteModule;
+    };
   }
-
-  const prodModules = globModules('/src/api/**/*.{ts,tsx}') as Record<string, RouteModule>
 
   return async (absPath: string): Promise<RouteModule> => {
-    const key = '/src/api/' + absPath.split('/src/api/')[1]
-    const mod = prodModules[key]
-    if (!mod) throw new Error(`[router] missing prod module: ${key}`)
-    return mod
-  }
+    const url = pathToFileURL(absPath).href;
+    return (await import(/* @vite-ignore */ url)) as RouteModule;
+  };
 }

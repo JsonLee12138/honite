@@ -1,12 +1,6 @@
 {
   "version": 1,
   "skills": {
-    "copilotkit": {
-      "source": "copilotkit/skills",
-      "sourceType": "github",
-      "skillPath": "SKILL.md",
-      "computedHash": "b47a5b3afb9a4f1df1d4fc712f5d722e23cfa1561370eff3bb77e926dfe31acd"
-    },
     "hono": {
       "source": "yusukebe/hono-skill",
       "sourceType": "github",
